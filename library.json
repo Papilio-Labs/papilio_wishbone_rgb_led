@@ -35,9 +35,17 @@
     "gateware": {
       "modules": [
         {
+          "name": "wb_rgb_led_ctrl",
+          "file": "gateware/wb_rgb_led_ctrl.v",
+          "description": "WS2812B controller module (dependency for wb_simple_rgb_led)",
+          "parameters": [],
+          "is_dependency": true
+        },
+        {
           "name": "wb_simple_rgb_led",
           "file": "gateware/wb_simple_rgb_led.v",
           "description": "WS2812B RGB LED controller with Wishbone interface",
+          "dependencies": ["wb_rgb_led_ctrl"],
           "parameters": [],
           "ports": {
             "clk": "Clock input",

@@ -103,7 +103,11 @@ rgbled setcolor 0x000019    # Blue
 
 ### Module: wb_simple_rgb_led
 
-**File**: `gateware/wb_simple_rgb_led.v`
+**Files Required**:
+- `gateware/wb_rgb_led_ctrl.v` - Contains `ws2812b_controller` module (dependency)
+- `gateware/wb_simple_rgb_led.v` - Main Wishbone interface module
+
+**⚠️ CRITICAL**: Both files must be added to your FPGA project. The `wb_simple_rgb_led` module instantiates `ws2812b_controller` which is defined in `wb_rgb_led_ctrl.v`.
 
 **Ports**:
 - `clk` - System clock (27 MHz)
@@ -200,8 +204,13 @@ cp .pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/constraints/rgb_led_papil
 
 Then add to `fpga/project.gprj`:
 ```xml
+<!-- RGB LED Controller (both files required) -->
+<File path="../.pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/wb_rgb_led_ctrl.v" type="file.verilog" enable="1" />
+<File path="../.pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/wb_simple_rgb_led.v" type="file.verilog" enable="1" />
 <File path="constraints/rgb_led_papilio_retrocade.cst" type="file.cst" enable="1" />
 ```
+
+**Note**: `wb_rgb_led_ctrl.v` must be added BEFORE `wb_simple_rgb_led.v` because it contains the `ws2812b_controller` module that is instantiated by `wb_simple_rgb_led`.
 
 **Important**: Do NOT merge library constraints into your base constraint file. Keep them as separate files for better organization and to avoid pin conflicts.
 
