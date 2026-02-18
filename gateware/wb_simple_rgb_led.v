@@ -1,19 +1,29 @@
 // Wishbone RGB LED Controller using simple_spi_led core
 // (Copied from project gateware)
+//
+// Register map (byte-addressed, 8-bit values):
+//   0x00: led_green  (write/read)
+//   0x01: led_red    (write/read)
+//   0x02: led_blue   (write/read)
+//   0x03: ctrl       (read: bit0 = busy)
+//
+// 32-bit Wishbone bus: writes use wb_dat_i[7:0], reads zero-extend to 32 bits.
+// Address bits [1:0] select the register; upper bits are ignored.
 
 module wb_simple_rgb_led (
     input wire clk,
     input wire rst,
-    
-    // 8-bit Wishbone Slave Interface (8-bit address, 8-bit data)
-    input wire [7:0] wb_adr_i,
-    input wire [7:0] wb_dat_i,
-    output reg [7:0] wb_dat_o,
+
+    // 32-bit Wishbone Slave Interface
+    input wire [15:0] wb_adr_i,
+    input wire [31:0] wb_dat_i,
+    output reg [31:0] wb_dat_o,
+    input wire [3:0]  wb_sel_i,
     input wire wb_we_i,
     input wire wb_cyc_i,
     input wire wb_stb_i,
     output reg wb_ack_o,
-    
+
     // WS2812B LED output
     output wire led_out
 );
@@ -32,7 +42,7 @@ module wb_simple_rgb_led (
             led_blue <= 8'h00;
             update_trigger <= 0;
             wb_ack_o <= 0;
-            wb_dat_o <= 8'h00;
+            wb_dat_o <= 32'h00000000;
         end else begin
             wb_ack_o <= 0;
             update_trigger <= 0;
@@ -43,25 +53,25 @@ module wb_simple_rgb_led (
                 if (wb_we_i) begin
                     case (wb_adr_i[1:0])
                         2'h0: begin
-                            led_green <= wb_dat_i;
+                            led_green <= wb_dat_i[7:0];
                             update_trigger <= 1;  // Auto-update on any color write
                         end
                         2'h1: begin
-                            led_red <= wb_dat_i;
+                            led_red <= wb_dat_i[7:0];
                             update_trigger <= 1;
                         end
                         2'h2: begin
-                            led_blue <= wb_dat_i;
+                            led_blue <= wb_dat_i[7:0];
                             update_trigger <= 1;
                         end
                     endcase
                 end else begin
                     // Read
                     case (wb_adr_i[1:0])
-                        2'h0: wb_dat_o <= led_green;
-                        2'h1: wb_dat_o <= led_red;
-                        2'h2: wb_dat_o <= led_blue;
-                        2'h3: wb_dat_o <= {7'b0, busy};
+                        2'h0: wb_dat_o <= {24'h0, led_green};
+                        2'h1: wb_dat_o <= {24'h0, led_red};
+                        2'h2: wb_dat_o <= {24'h0, led_blue};
+                        2'h3: wb_dat_o <= {31'b0, busy};
                     endcase
                 end
             end

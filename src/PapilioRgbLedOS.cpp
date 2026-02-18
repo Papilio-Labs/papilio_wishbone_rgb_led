@@ -162,13 +162,13 @@ void PapilioRGBLedOS::handleSetColor(int argc, char** argv) {
         return;
     }
     
-    if (argc < 3) {
+    if (argc < 2) {
         Serial.println("Usage: rgbled setcolor <hex_color>");
         Serial.println("Example: rgbled setcolor 0x190000 (green)");
         return;
     }
     
-    uint32_t color = strtoul(argv[2], nullptr, 16);
+    uint32_t color = strtoul(argv[1], nullptr, 16);
     _instance->_device->setColor(color);
     Serial.print("LED color set to 0x");
     Serial.println(String(color, HEX));
@@ -180,15 +180,15 @@ void PapilioRGBLedOS::handleSetRGB(int argc, char** argv) {
         return;
     }
     
-    if (argc < 5) {
+    if (argc < 4) {
         Serial.println("Usage: rgbled setrgb <red> <green> <blue>");
         Serial.println("Example: rgbled setrgb 25 0 0 (red)");
         return;
     }
     
-    uint8_t red = atoi(argv[2]);
-    uint8_t green = atoi(argv[3]);
-    uint8_t blue = atoi(argv[4]);
+    uint8_t red = atoi(argv[1]);
+    uint8_t green = atoi(argv[2]);
+    uint8_t blue = atoi(argv[3]);
     
     _instance->_device->setColorRGB(red, green, blue);
     Serial.print("LED color set to RGB(");
