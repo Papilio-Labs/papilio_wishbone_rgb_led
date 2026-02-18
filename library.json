@@ -1,6 +1,6 @@
 {
   "name": "papilio_wishbone_rgb_led",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "keywords": ["rgb", "ws2812", "led", "papilio", "wishbone"],
   "description": "RGB LED controller library for Papilio FPGA with Wishbone interface and WS2812B support.",
   "repository": {
