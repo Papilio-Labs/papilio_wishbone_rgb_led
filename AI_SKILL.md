@@ -14,7 +14,7 @@ For general Papilio development skills, see `papilio_dev_tools/AI_SKILL.md`.
 
 ## Wishbone Register Map
 
-Base Address: Configurable (default 0x2000), auto-assigned by builder
+Use `fromSlot(slot)` to match the slot wired with `SLOT_CONNECT`. For an explicit byte address, use the existing constructor (default `0x2000`).
 
 | Offset | Name | Access | Description |
 |--------|------|--------|-------------|
@@ -28,15 +28,23 @@ Base Address: Configurable (default 0x2000), auto-assigned by builder
 ## Programmatic API
 
 ### Initialization
+
+In the Papilio project template, add the driver declaration to `src/main.cpp`.
+The template already initializes the shared Wishbone connection; do not add
+another SPI object or another `wishboneInit()` call.
+
 ```cpp
 #include <PapilioRGBLed.h>
 
-// Create instance with base address
-PapilioRGBLed rgbLed(0x2000);  // Or use auto-assigned address
+// Match the slot used by SLOT_CONNECT (1–31).
+auto rgbLed = PapilioRGBLed::fromSlot(1);
+```
 
-void setup() {
-    // Initialize (relies on WishboneSPI being initialized first)
-    rgbLed.begin();
+In the existing `setup()`, after `wishboneInit()`:
+
+```cpp
+if (!rgbLed.begin()) {
+    return;
 }
 ```
 

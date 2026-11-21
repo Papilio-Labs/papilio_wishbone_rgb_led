@@ -15,12 +15,24 @@ const uint32_t PapilioRGBLed::COLOR_PURPLE  = 0x000C0C;
 PapilioRGBLed::PapilioRGBLed(uint16_t baseAddress) : _baseAddress(baseAddress) {
 }
 
+PapilioRGBLed PapilioRGBLed::fromSlot(int slot) {
+    PapilioRGBLed led(0);
+    led._validAddress = slot != 0 && wishboneSlotBaseAddress(slot, led._baseAddress);
+    return led;
+}
+
 bool PapilioRGBLed::begin() {
-    // No specific initialization needed - relies on WishboneSPI being initialized
+    if (!_validAddress) {
+        Serial.println("PapilioRGBLed: expected a Wishbone peripheral slot from 1 to 31.");
+        return false;
+    }
     return true;
 }
 
 void PapilioRGBLed::setColor(uint32_t grbColor) {
+    if (!_validAddress) {
+        return;
+    }
     uint8_t g = (grbColor >> 16) & 0xFF;
     uint8_t r = (grbColor >> 8) & 0xFF;
     uint8_t b = grbColor & 0xFF;
@@ -36,6 +48,9 @@ void PapilioRGBLed::setColorRGB(uint8_t red, uint8_t green, uint8_t blue) {
 }
 
 bool PapilioRGBLed::isBusy() {
+    if (!_validAddress) {
+        return false;
+    }
     uint8_t status = wishboneRead8(_baseAddress + REG_LED_CTRL);
     return (status & 0x01) != 0;
 }

@@ -8,7 +8,10 @@
 class PapilioRGBLed {
 public:
     PapilioRGBLed(uint16_t baseAddress = 0x2000);
-    
+
+    // Match the slot in SLOT_CONNECT (1-31). Check begin() before use.
+    static PapilioRGBLed fromSlot(int slot);
+
     bool begin();
     
     // Set LED color using 24-bit GRB value
@@ -20,7 +23,7 @@ public:
     // Check LED controller busy flag
     bool isBusy();
     
-    // Get base address
+    // Get base address after begin() succeeds.
     uint16_t getBaseAddress() const { return _baseAddress; }
     
     // Common colors in GRB format (dimmed to ~10% for examples)
@@ -37,6 +40,7 @@ public:
 
 private:
     uint16_t _baseAddress;
+    bool _validAddress = true;
     
     // Wishbone register offsets (relative to base address)
     static const uint8_t REG_LED_GREEN = 0x00;
