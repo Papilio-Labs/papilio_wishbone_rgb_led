@@ -136,7 +136,7 @@
     "schema_version": "1.0",
     "constraints": {
       "papilio_retrocade": "gateware/constraints/papilio_retrocade.cst",
-      "papilio_synth": "gateware/constraints/papilio_synth.cst (pin not assigned yet)"
+      "papilio_synth": "gateware/constraints/papilio_synth.cst"
     }
   }
 }
