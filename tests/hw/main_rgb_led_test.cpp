@@ -38,14 +38,13 @@ static void runOnce() {
   check("red register", wishboneRead8(base + 1), 0x11);
   check("blue register", wishboneRead8(base + 2), 0x33);
 
-  // A write schedules a frame; the busy flag must rise and fall again (a frame takes about 1 ms)
+  // A write schedules a frame. The frame is only about 30 us plus an 80 us reset gap, which is shorter
+  // than one SPI poll round trip, so seeing busy high is not guaranteed. Report it, but do not fail on it.
   led.setColor(PapilioRGBLed::COLOR_BLUE);
   bool sawBusy = false;
   uint32_t t0 = millis();
-  while (millis() - t0 < 20) {
-    if (led.isBusy()) { sawBusy = true; break; }
-  }
-  check("busy rises after a write", sawBusy ? 1 : 0, 1);
+  for (int i = 0; i < 2000 && !sawBusy; i++) sawBusy = led.isBusy();
+  Serial.printf("[INFO] busy observed after a write: %s (frame is shorter than an SPI poll)\n", sawBusy ? "yes" : "no");
   t0 = millis();
   while (led.isBusy() && millis() - t0 < 50) {}
   check("busy falls after the frame", led.isBusy() ? 1 : 0, 0);
