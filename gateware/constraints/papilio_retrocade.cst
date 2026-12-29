@@ -1,0 +1,7 @@
+// Papilio RetroCade constraints for papilio_wishbone_rgb_led
+// Board: Papilio RetroCade (Gowin GW2A-LV18PG256C8/I7)
+// Pin from papilio_retrocade_hardware (net RGB_DAT, FPGA pin P9)
+
+// WS2812B RGB LED data output
+IO_LOC "led_out" P9;
+IO_PORT "led_out" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
