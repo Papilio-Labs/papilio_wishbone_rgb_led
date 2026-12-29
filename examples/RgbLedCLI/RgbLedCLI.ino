@@ -12,7 +12,11 @@
  *   rgbled setcolor 0x<GGRRBB>
  */
 
-#define ENABLE_PAPILIO_OS
+// The plugin code lives in the library, so it must be enabled for the whole build:
+// platformio.ini  ->  build_flags = -DENABLE_PAPILIO_OS
+#ifndef ENABLE_PAPILIO_OS
+#error "Add -DENABLE_PAPILIO_OS to build_flags in platformio.ini to build this CLI example"
+#endif
 
 #include <Arduino.h>
 #include <SPI.h>
@@ -28,7 +32,6 @@
 
 SPIClass fpgaSPI;
 PapilioRGBLed rgbLed = PapilioRGBLed::fromSlot(1);
-PapilioRGBLedOS rgbLedOS(&rgbLed);   // registers the "rgbled" commands
 
 void setup() {
     Serial.begin(115200);
@@ -42,6 +45,9 @@ void setup() {
         Serial.println("RGB LED init failed");
     }
 
+    // Create the plugin here, not as a global: PapilioOS is a global object in another file, and a plugin
+    // built before it exists could register its commands into an object that is then reset.
+    static PapilioRGBLedOS rgbLedOS(&rgbLed);   // registers the "rgbled" commands
     PapilioOS.begin();
     Serial.println("Type 'papilio' to enter the CLI, then 'rgbled tutorial'.");
 }

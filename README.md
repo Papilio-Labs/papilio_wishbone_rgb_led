@@ -17,7 +17,7 @@ Needs `papilio_wishbone_bus` (SPI-to-Wishbone bridge and `WishboneSPI.h`) and, w
 | Path | What |
 |------|------|
 | `src/PapilioRGBLed.h/.cpp` | Driver class |
-| `src/PapilioRGBLedOS.h/.cpp` | Optional CLI plugin, compiled only when `ENABLE_PAPILIO_OS` is defined |
+| `src/PapilioRGBLedOS.h/.cpp` | Optional CLI plugin, compiled only when `ENABLE_PAPILIO_OS` is defined for the build (`-DENABLE_PAPILIO_OS`) |
 | `gateware/wb_simple_rgb_led.v` | Wishbone slave with colour registers (top module of this library) |
 | `gateware/wb_rgb_led_ctrl.v` | `ws2812b_controller` bit-stream generator (and an unused 32-bit wrapper) |
 | `gateware/constraints/papilio_retrocade.cst` | `led_out` on pin P9 |
@@ -80,14 +80,22 @@ ESP32 GPIO 1 = SPI CLK (FPGA A9), GPIO 2 = MOSI (L12), GPIO 3 = CS (J11), GPIO 4
 
 ## CLI (papilio_os)
 
-Define `ENABLE_PAPILIO_OS`, create the plugin next to the driver, and call `PapilioOS.begin()` in `setup()` and `PapilioOS.handle()` in `loop()`:
+Add `-DENABLE_PAPILIO_OS` to `build_flags` (the plugin code is in the library, so it must be enabled for the whole build), create the plugin in `setup()` (not as a global; see the note below), and call `PapilioOS.begin()` in `setup()` and `PapilioOS.handle()` in `loop()`:
 
 ```cpp
-#define ENABLE_PAPILIO_OS
+// platformio.ini: build_flags = -DENABLE_PAPILIO_OS
 #include <PapilioOS.h>
 #include <PapilioRGBLedOS.h>
-PapilioRGBLedOS rgbLedOS(&rgbLed);
+
+void setup() {
+  // ... wishboneInit, rgbLed.begin() ...
+  static PapilioRGBLedOS rgbLedOS(&rgbLed);   // registers the commands
+  PapilioOS.begin();
+}
+void loop() { PapilioOS.handle(); }
 ```
+
+Build the plugin inside `setup()`: `PapilioOS` is a global object in another source file, and a plugin constructed before it exists could register its commands into an object that is then reset.
 
 Type `papilio` in the serial monitor to enter the CLI, then:
 
