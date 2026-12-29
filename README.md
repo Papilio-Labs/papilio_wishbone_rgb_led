@@ -30,7 +30,7 @@ Wire the slave into a slot of the template's bus with `SLOT_CONNECT`:
 
 ```verilog
 `SLOT_CONNECT(1, wb_simple_rgb_led, slot1_rgb),
-    .led_out(rgb_led)
+    .led_out(led_out)   // top-level output port named led_out, as the constraints file expects
 );
 ```
 
