@@ -21,6 +21,8 @@ void PapilioRGBLedOS::registerCommands() {
     PapilioOS.registerCommand("rgbled", "status", handleStatus, "Show RGB LED controller status", nullptr, 0, true);
     PapilioOS.registerCommand("rgbled", "setcolor", handleSetColor, "Set LED color (GRB hex): rgbled setcolor 0x190000", colorArg, 1, false);
     PapilioOS.registerCommand("rgbled", "setrgb", handleSetRGB, "Set LED color (R G B): rgbled setrgb 25 0 0", rgbArgs, 3, false);
+    // Interactive tutorial: for people only, never listed or run in machine mode (papilio_os 0.4.0)
+    PapilioOS.setHidden("rgbled", "tutorial");
 }
 
 void PapilioRGBLedOS::handleTutorial(int argc, char** argv) {
