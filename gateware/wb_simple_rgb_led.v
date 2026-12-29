@@ -28,6 +28,9 @@ module wb_simple_rgb_led (
     output wire led_out
 );
 
+    // Controller busy flag (declared before use in the register read mux)
+    wire busy;
+
     // Color registers
     reg [7:0] led_green;
     reg [7:0] led_red;
@@ -88,18 +91,19 @@ module wb_simple_rgb_led (
         end else begin
             start <= 0;
             if (update_trigger) begin
-                start_delay <= 1000;  // ~37µs delay
-            end else if (start_delay > 0) begin
+                start_delay <= 1000;  // ~37us delay
+            end else if (start_delay > 1) begin
                 start_delay <= start_delay - 1;
-                if (start_delay == 1) begin
-                    start <= 1;
-                end
+            end else if (start_delay == 1 && !busy) begin
+                // Delay elapsed and the controller is idle: send the frame.
+                // If a frame is still being sent, hold here so the latest colour is not lost.
+                start <= 1;
+                start_delay <= 0;
             end
         end
     end
     
     // WS2812B controller
-    wire busy;
     ws2812b_controller #(
         .CLOCK_FREQ(27000000)
     ) ws2812b_inst (

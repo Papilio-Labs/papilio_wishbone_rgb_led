@@ -1,123 +1,71 @@
 /**
- * Papilio RGB LED Example with CLI
- * 
- * This example demonstrates using the PapilioRGBLed library
- * with both programmatic API and CLI commands.
- * 
- * Hardware: Papilio RetroCade or compatible board with WS2812B LED
- * 
- * Usage:
- * 1. Upload FPGA bitstream with wb_simple_rgb_led module
- * 2. Upload this sketch to ESP32
- * 3. Open serial monitor
- * 4. Try CLI commands or watch color animation
+ * Papilio RGB LED example with CLI
+ *
+ * Programmatic API plus the "rgbled" commands from papilio_os.
+ *
+ * FPGA: wb_simple_rgb_led wired to slot 1 with SLOT_CONNECT (papilio_project_template).
+ * Papilio RetroCade SPI pins: GPIO 1 (CLK), 2 (MOSI), 3 (CS), 4 (MISO). Never use GPIO 10-13.
+ *
+ * Type "papilio" to enter the CLI, then:
+ *   rgbled tutorial | help | status
+ *   rgbled setrgb <r> <g> <b>
+ *   rgbled setcolor 0x<GGRRBB>
  */
 
+// The plugin code lives in the library, so it must be enabled for the whole build:
+// platformio.ini  ->  build_flags = -DENABLE_PAPILIO_OS
+#ifndef ENABLE_PAPILIO_OS
+#error "Add -DENABLE_PAPILIO_OS to build_flags in platformio.ini to build this CLI example"
+#endif
+
 #include <Arduino.h>
+#include <SPI.h>
 #include <WishboneSPI.h>
-#include <PapilioRGBLed.h>
-
-// Uncomment to enable CLI interface
-// #define ENABLE_PAPILIO_OS
-
-#ifdef ENABLE_PAPILIO_OS
 #include <PapilioOS.h>
+#include <PapilioRGBLed.h>
 #include <PapilioRGBLedOS.h>
-#endif
 
-// SPI Configuration
-#define SPI_CLK  18
-#define SPI_MISO 19
-#define SPI_MOSI 23
-#define SPI_CS   5
+#define SPI_CLK   1
+#define SPI_MOSI  2
+#define SPI_CS    3
+#define SPI_MISO  4
 
-SPIClass* fpgaSPI;
-
-// RGB LED Controller (base address will be auto-assigned in automatic builder)
-// For manual setup, use the address from your FPGA design
-PapilioRGBLed rgbLed(0x2000);
-
-#ifdef ENABLE_PAPILIO_OS
-PapilioRGBLedOS rgbLedOS(&rgbLed);
-#endif
+SPIClass fpgaSPI;
+PapilioRGBLed rgbLed = PapilioRGBLed::fromSlot(1);
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
-    
-    Serial.println("\n=== Papilio RGB LED Example ===");
-    
-    // Initialize SPI
-    fpgaSPI = new SPIClass(HSPI);
-    fpgaSPI->begin(SPI_CLK, SPI_MISO, SPI_MOSI, SPI_CS);
-    pinMode(SPI_CS, OUTPUT);
-    digitalWrite(SPI_CS, HIGH);
-    
-    // Initialize Wishbone SPI
-    wishboneInit(fpgaSPI, SPI_CS);
-    Serial.println("Wishbone SPI initialized");
-    
-    // Initialize RGB LED
-    if (rgbLed.begin()) {
-        Serial.println("RGB LED initialized");
-    } else {
-        Serial.println("Failed to initialize RGB LED!");
+    Serial.println("\n=== Papilio RGB LED CLI example ===");
+
+    fpgaSPI.begin(SPI_CLK, SPI_MISO, SPI_MOSI, SPI_CS);
+    wishboneInit(&fpgaSPI, SPI_CS);
+
+    if (!rgbLed.begin()) {
+        Serial.println("RGB LED init failed");
     }
-    
-#ifdef ENABLE_PAPILIO_OS
-    Serial.println("\nCLI enabled. Type 'rgbled tutorial' to get started.");
-    Serial.println("Type 'rgbled help' for available commands.\n");
-    PapilioOS::begin();
-#else
-    Serial.println("\nRunning color animation...");
-    Serial.println("To enable CLI, uncomment #define ENABLE_PAPILIO_OS\n");
-#endif
+
+    // With papilio_os 0.3.0 or newer the plugin may also be a global object (the command table does not
+    // depend on global construction order). Creating it here works with every version.
+    static PapilioRGBLedOS rgbLedOS(&rgbLed);   // registers the "rgbled" commands
+    PapilioOS.begin();
+    Serial.println("Type 'papilio' to enter the CLI, then 'rgbled tutorial'.");
 }
 
 void loop() {
-#ifdef ENABLE_PAPILIO_OS
-    // CLI mode - handle commands
-    PapilioOS::loop();
-#else
-    // Demo mode - cycle through colors
+    PapilioOS.handle();
+
+    // Colour cycle while the CLI is not in use
     static unsigned long lastChange = 0;
     static int colorIndex = 0;
-    
-    if (millis() - lastChange >= 2000) {
+    static const uint32_t colors[] = {
+        PapilioRGBLed::COLOR_RED,  PapilioRGBLed::COLOR_GREEN,   PapilioRGBLed::COLOR_BLUE,
+        PapilioRGBLed::COLOR_YELLOW, PapilioRGBLed::COLOR_CYAN, PapilioRGBLed::COLOR_MAGENTA,
+        PapilioRGBLed::COLOR_WHITE
+    };
+    if (!PapilioOS.isInCLIMode() && millis() - lastChange >= 2000) {
         lastChange = millis();
-        
-        switch (colorIndex) {
-            case 0:
-                Serial.println("Setting LED to RED");
-                rgbLed.setColor(PapilioRGBLed::COLOR_RED);
-                break;
-            case 1:
-                Serial.println("Setting LED to GREEN");
-                rgbLed.setColor(PapilioRGBLed::COLOR_GREEN);
-                break;
-            case 2:
-                Serial.println("Setting LED to BLUE");
-                rgbLed.setColor(PapilioRGBLed::COLOR_BLUE);
-                break;
-            case 3:
-                Serial.println("Setting LED to YELLOW");
-                rgbLed.setColor(PapilioRGBLed::COLOR_YELLOW);
-                break;
-            case 4:
-                Serial.println("Setting LED to CYAN");
-                rgbLed.setColor(PapilioRGBLed::COLOR_CYAN);
-                break;
-            case 5:
-                Serial.println("Setting LED to MAGENTA");
-                rgbLed.setColor(PapilioRGBLed::COLOR_MAGENTA);
-                break;
-            case 6:
-                Serial.println("Setting LED to WHITE");
-                rgbLed.setColor(PapilioRGBLed::COLOR_WHITE);
-                break;
-        }
-        
+        rgbLed.setColor(colors[colorIndex]);
         colorIndex = (colorIndex + 1) % 7;
     }
-#endif
 }

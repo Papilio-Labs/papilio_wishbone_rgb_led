@@ -1,0 +1,6 @@
+// Papilio Synth constraints for papilio_wishbone_rgb_led
+// The WS2812B data pin for the Papilio Synth board has not been assigned yet.
+// Fill in the pin and remove the leading slashes, then keep the file name papilio_synth.cst.
+
+// IO_LOC "led_out" <pin>;
+// IO_PORT "led_out" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

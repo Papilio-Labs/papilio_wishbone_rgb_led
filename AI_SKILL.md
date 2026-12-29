@@ -202,12 +202,12 @@ void setup() {
 ## Pin Assignments
 
 ### Papilio RetroCade
-See `gateware/constraints/rgb_led_papilio_retrocade.cst`:
+See `gateware/constraints/papilio_retrocade.cst`:
 - LED_OUT: Pin P9 (WS2812B data signal)
 
 **Integration**: Copy the library's constraint file to your project:
 ```bash
-cp .pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/constraints/rgb_led_papilio_retrocade.cst fpga/constraints/
+cp .pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/constraints/papilio_retrocade.cst fpga/constraints/
 ```
 
 Then add to `fpga/project.gprj`:
@@ -215,7 +215,7 @@ Then add to `fpga/project.gprj`:
 <!-- RGB LED Controller (both files required) -->
 <File path="../.pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/wb_rgb_led_ctrl.v" type="file.verilog" enable="1" />
 <File path="../.pio/libdeps/fpga/papilio_wishbone_rgb_led/gateware/wb_simple_rgb_led.v" type="file.verilog" enable="1" />
-<File path="constraints/rgb_led_papilio_retrocade.cst" type="file.cst" enable="1" />
+<File path="constraints/papilio_retrocade.cst" type="file.cst" enable="1" />
 ```
 
 **Note**: `wb_rgb_led_ctrl.v` must be added BEFORE `wb_simple_rgb_led.v` because it contains the `ws2812b_controller` module that is instantiated by `wb_simple_rgb_led`.
@@ -223,7 +223,7 @@ Then add to `fpga/project.gprj`:
 **Important**: Do NOT merge library constraints into your base constraint file. Keep them as separate files for better organization and to avoid pin conflicts.
 
 ### Papilio Synth
-See `gateware/constraints/rgb_led_papilio_synth.cst`:
+See `gateware/constraints/papilio_synth.cst`:
 - LED_OUT: Pin TBD
 
 ## Common Operations
@@ -365,6 +365,6 @@ Tests verify:
 
 - **0.1.0** - Initial release with Papilio Library Standards compliance
   - PapilioRgbLed class with base address support
-  - PapilioRgbLedOS CLI plugin
+  - PapilioRGBLedOS CLI plugin
   - WS2812B controller gateware
   - Automatic builder integration
