@@ -1,6 +1,6 @@
 # Hardware test: papilio_wishbone_rgb_led
 
-ESP32 sketch `main_rgb_led_test.cpp` checks the slot-1 colour registers (base 0x0100), the busy flag and cycles red, green, blue and white on the LED so it can be checked by eye. It prints `[FAIL]` lines for every mismatch and ends each pass with `RESULT: PASS` or `RESULT: FAIL`; it repeats every 5 s.
+ESP32 sketch `main_rgb_led_test.cpp` checks the slot-1 colour registers (base 0x0100), the busy flag (reported only, a frame is shorter than one SPI poll) and cycles red, green, blue and white on the LED so it can be checked by eye. It prints `[FAIL]` lines for every mismatch and ends each pass with `RESULT: PASS` or `RESULT: FAIL`; it repeats every 5 s.
 
 ## Setup
 
