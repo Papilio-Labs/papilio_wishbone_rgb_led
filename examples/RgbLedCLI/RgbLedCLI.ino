@@ -45,8 +45,8 @@ void setup() {
         Serial.println("RGB LED init failed");
     }
 
-    // Create the plugin here, not as a global: PapilioOS is a global object in another file, and a plugin
-    // built before it exists could register its commands into an object that is then reset.
+    // With papilio_os 0.3.0 or newer the plugin may also be a global object (the command table does not
+    // depend on global construction order). Creating it here works with every version.
     static PapilioRGBLedOS rgbLedOS(&rgbLed);   // registers the "rgbled" commands
     PapilioOS.begin();
     Serial.println("Type 'papilio' to enter the CLI, then 'rgbled tutorial'.");
