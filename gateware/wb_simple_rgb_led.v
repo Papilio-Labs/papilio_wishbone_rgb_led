@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Wishbone RGB LED Controller using simple_spi_led core
 // (Copied from project gateware)
 //

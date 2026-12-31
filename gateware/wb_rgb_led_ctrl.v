@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Wishbone Slave Wrapper and WS2812B controller (copied)
 
 module wb_rgb_led_ctrl #(
